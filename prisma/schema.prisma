@@ -16,6 +16,8 @@ model User {
   accounts      Account[]
   sessions      Session[]
   entries       Entry[]
+  role          String    @default("USER")
+  isApproved    Boolean   @default(false)
   createdAt     DateTime  @default(now())
 }
 

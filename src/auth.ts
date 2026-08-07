@@ -11,4 +11,21 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
     }),
   ],
+  callbacks: {
+    async signIn({ user, account, profile }) {
+      if (user.email === process.env.ADMIN_EMAIL) {
+        // Find user and make them admin if they aren't already
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { role: "ADMIN", isApproved: true },
+        })
+      }
+      return true
+    },
+    async session({ session, user }) {
+      session.user.role = user.role
+      session.user.isApproved = user.isApproved
+      return session
+    }
+  }
 })
