@@ -1,47 +1,122 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Sparkles, Linkedin, FileText, CalendarRange } from "lucide-react"
+"use client"
+
+import * as React from "react"
+import { MessageSquare, CalendarRange } from "lucide-react"
+import { generateLinkedInPost, generateWeeklySummary } from "../ai-actions"
 
 export default function AITools() {
+  const [result, setResult] = React.useState<string | null>(null)
+  const [linkedinPosts, setLinkedinPosts] = React.useState<{category: string, text: string}[] | null>(null)
+  const [isGenerating, setIsGenerating] = React.useState(false)
+  const [activeGenerator, setActiveGenerator] = React.useState<"linkedin" | "weekly" | null>(null)
+  const [linkedinDate, setLinkedinDate] = React.useState<string>(new Date().toISOString().split('T')[0])
+
+  const handleGenerateLinkedIn = async () => {
+    setIsGenerating(true)
+    setResult(null)
+    setLinkedinPosts(null)
+    try {
+      const response = await generateLinkedInPost(linkedinDate)
+      if (response.error) {
+        setResult(response.error)
+      } else if (response.posts) {
+        setLinkedinPosts(response.posts)
+      }
+    } catch (err) {
+      console.error(err)
+      setResult("Error generating post. Please try again.")
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+
+  const handleGenerateWeekly = async () => {
+    setIsGenerating(true)
+    setResult(null)
+    setLinkedinPosts(null)
+    try {
+      const text = await generateWeeklySummary()
+      setResult(text)
+    } catch (err) {
+      console.error(err)
+      setResult("Error generating summary. Please try again.")
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+
   return (
-    <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 ease-in-out">
-      <header>
-        <h1 className="text-4xl font-bold tracking-tight">AI Tools</h1>
-        <p className="text-muted-foreground mt-2 text-lg">Generate content and summaries from your logs.</p>
-      </header>
+    <>
+      <div className="section-title">Generators</div>
+      
+      {activeGenerator === null && (
+        <div className="tool-grid">
+          <div className="tool-card" onClick={() => setActiveGenerator("linkedin")}>
+            <div className="ticon" style={{ background: "var(--indigo-bg)", color: "var(--indigo)" }}>
+              <MessageSquare className="icon" />
+            </div>
+            <div className="ttitle">LinkedIn Post</div>
+            <div className="tdesc">Generate a professional update from your recent logs.</div>
+          </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        
-        <Card className="bg-card/50 backdrop-blur-xl border-border/50 hover:bg-accent/50 cursor-pointer transition-colors group">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 group-hover:text-primary transition-colors">
-              <Linkedin className="w-5 h-5" />
-              LinkedIn Generator
-            </CardTitle>
-            <CardDescription>Select a date and generate a professional LinkedIn post from your logs.</CardDescription>
-          </CardHeader>
-        </Card>
+          <div className="tool-card" onClick={handleGenerateWeekly}>
+            <div className="ticon" style={{ background: "var(--teal-bg)", color: "var(--teal)" }}>
+              <CalendarRange className="icon" />
+            </div>
+            <div className="ttitle">Weekly Summary</div>
+            <div className="tdesc">Synthesize a week of logs into a comprehensive summary.</div>
+          </div>
+        </div>
+      )}
 
-        <Card className="bg-card/50 backdrop-blur-xl border-border/50 hover:bg-accent/50 cursor-pointer transition-colors group">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 group-hover:text-primary transition-colors">
-              <CalendarRange className="w-5 h-5" />
-              Weekly Summary
-            </CardTitle>
-            <CardDescription>Synthesize a week of logs into a comprehensive summary.</CardDescription>
-          </CardHeader>
-        </Card>
+      {activeGenerator === "linkedin" && (
+        <div className="card">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+            <div className="ttitle" style={{ margin: 0 }}>LinkedIn Post Generator</div>
+            <button className="btn-ghost" onClick={() => { setActiveGenerator(null); setResult(null); setLinkedinPosts(null); }}>Cancel</button>
+          </div>
+          <div className="field-label">Select Date</div>
+          <input 
+            type="date" 
+            className="textinput mb-4" 
+            value={linkedinDate} 
+            onChange={e => setLinkedinDate(e.target.value)} 
+          />
+          <button className="btn btn-primary" onClick={handleGenerateLinkedIn} disabled={isGenerating}>
+            {isGenerating ? "Generating..." : "Generate Post"}
+          </button>
+        </div>
+      )}
 
-        <Card className="bg-card/50 backdrop-blur-xl border-border/50 hover:bg-accent/50 cursor-pointer transition-colors group">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 group-hover:text-primary transition-colors">
-              <FileText className="w-5 h-5" />
-              Monthly Review
-            </CardTitle>
-            <CardDescription>Analyze your accomplishments and metrics for the entire month.</CardDescription>
-          </CardHeader>
-        </Card>
-
-      </div>
-    </div>
+      {(isGenerating || result || linkedinPosts) && (
+        <div className="mt-6">
+          {isGenerating ? (
+            <div className="result-box">
+              <div className="loading-row">
+                <div className="spinner"></div>
+                Generating...
+              </div>
+            </div>
+          ) : result ? (
+            <div className="result-box">{result}</div>
+          ) : linkedinPosts ? (
+            <div className="flex flex-col gap-6">
+              {linkedinPosts.map(post => (
+                <div key={post.category} className="card p-6 shadow-sm border border-[color:var(--line)] rounded-[24px]">
+                  <div className="flex items-center gap-2 mb-4">
+                    <span className="font-bold text-[14px] text-[color:var(--ink)] bg-[color:var(--paper-2)] px-4 py-1.5 rounded-full border border-[color:var(--line)] uppercase tracking-widest">
+                      {post.category} Update
+                    </span>
+                  </div>
+                  <div className="whitespace-pre-wrap text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+                    {post.text}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      )}
+    </>
   )
 }

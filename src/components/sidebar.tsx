@@ -1,38 +1,43 @@
+"use client"
+
 import Link from "next/link";
-import { LayoutDashboard, Calendar, History, Sparkles, Settings } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { LayoutDashboard, Calendar, Sparkles, User } from "lucide-react";
 
 const navItems = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
   { name: "Calendar", href: "/calendar", icon: Calendar },
-  { name: "History", href: "/history", icon: History },
   { name: "AI Tools", href: "/ai-tools", icon: Sparkles },
-  { name: "Settings", href: "/settings", icon: Settings },
+  { name: "Accounts", href: "/accounts", icon: User },
 ];
 
-export function Sidebar() {
+export function Sidebar({ children }: { children?: React.ReactNode }) {
+  const pathname = usePathname();
+
   return (
-    <aside className="w-64 border-r bg-background flex flex-col h-screen fixed left-0 top-0">
-      <div className="p-6">
-        <h1 className="text-2xl font-bold tracking-tight text-primary">DailyFlow</h1>
+    <nav className="mainnav">
+      <div className="brand" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
+        <img src="/logo.png" alt="Kaivu Logo" style={{ width: '90px', objectFit: 'contain' }} />
+        <span style={{ fontSize: '10.5px', fontWeight: 500, color: 'var(--ink-faint)', lineHeight: '1.3', letterSpacing: '0' }}>
+          Capturing today so tomorrow becomes easier
+        </span>
       </div>
-      <nav className="flex-1 px-4 space-y-2">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.name}
-              href={item.href}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-            >
-              <Icon className="w-5 h-5" />
-              <span className="font-medium">{item.name}</span>
-            </Link>
-          );
-        })}
-      </nav>
-      <div className="p-4 border-t">
-        <p className="text-xs text-muted-foreground text-center">Version 1.0.0</p>
-      </div>
-    </aside>
+      
+      {navItems.map((item) => {
+        const Icon = item.icon;
+        const isActive = pathname === item.href;
+        
+        return (
+          <Link
+            key={item.name}
+            href={item.href}
+            className={`navitem ${isActive ? "active" : ""}`}
+          >
+            <Icon className="icon" />
+            <span>{item.name}</span>
+          </Link>
+        );
+      })}
+    </nav>
   );
 }

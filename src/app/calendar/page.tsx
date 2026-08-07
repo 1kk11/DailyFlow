@@ -1,44 +1,99 @@
 "use client"
 
 import * as React from "react"
-import { Calendar } from "@/components/ui/calendar"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 
 export default function CalendarView() {
-  const [date, setDate] = React.useState<Date | undefined>(new Date())
+  const [currentDate, setCurrentDate] = React.useState<Date>(new Date())
+
+  const getDaysInMonth = (year: number, month: number) => {
+    return new Date(year, month + 1, 0).getDate();
+  }
+
+  const getFirstDayOfMonth = (year: number, month: number) => {
+    return new Date(year, month, 1).getDay();
+  }
+
+  const handlePrevMonth = () => {
+    setCurrentDate(prev => {
+      const d = new Date(prev);
+      d.setMonth(d.getMonth() - 1);
+      return d;
+    });
+  }
+
+  const handleNextMonth = () => {
+    setCurrentDate(prev => {
+      const d = new Date(prev);
+      d.setMonth(d.getMonth() + 1);
+      return d;
+    });
+  }
+
+  const renderGrid = () => {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    const daysInMonth = getDaysInMonth(year, month);
+    const firstDay = getFirstDayOfMonth(year, month);
+    
+    const today = new Date();
+    
+    const days = []
+    
+    for (let i = 0; i < firstDay; i++) {
+      days.push(<div key={`empty-${i}`} className="cal-cell empty"></div>)
+    }
+    
+    for(let i = 1; i <= daysInMonth; i++) {
+      const isToday = 
+        year === today.getFullYear() && 
+        month === today.getMonth() && 
+        i === today.getDate();
+        
+      days.push(
+        <div key={i} className={`cal-cell ${isToday ? 'today' : ''}`}>
+          {i}
+        </div>
+      )
+    }
+    return days
+  }
+
+  const monthYearLabel = currentDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const today = new Date();
+  const selectedDateLabel = currentDate.getMonth() === today.getMonth() && currentDate.getFullYear() === today.getFullYear() 
+    ? `${currentDate.toLocaleDateString("en-US", { month: "long" })} ${today.getDate()}`
+    : `${currentDate.toLocaleDateString("en-US", { month: "long" })} 1`;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 ease-in-out">
-      <header>
-        <h1 className="text-4xl font-bold tracking-tight">Calendar</h1>
-        <p className="text-muted-foreground mt-2 text-lg">View your past logs and upcoming tasks.</p>
-      </header>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="md:col-span-1">
-          <Card className="bg-card/50 backdrop-blur-xl border-border/50">
-            <CardContent className="p-4 flex justify-center">
-              <Calendar
-                mode="single"
-                selected={date}
-                onSelect={setDate}
-                className="rounded-md"
-              />
-            </CardContent>
-          </Card>
+    <>
+      <div className="section-title">Calendar</div>
+      
+      <div className="card cal-card">
+        <div className="cal-head">
+          <button onClick={handlePrevMonth} className="iconbtn" style={{ width: 32, height: 32 }}><ChevronLeft className="icon" /></button>
+          <div className="cal-monthlabel">{monthYearLabel}</div>
+          <button onClick={handleNextMonth} className="iconbtn" style={{ width: 32, height: 32 }}><ChevronRight className="icon" /></button>
         </div>
         
-        <div className="md:col-span-2 space-y-6">
-          <Card className="bg-card/50 backdrop-blur-xl border-border/50">
-            <CardHeader>
-              <CardTitle>{date ? date.toDateString() : "Select a date"}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">Select a date to view entries.</p>
-            </CardContent>
-          </Card>
+        <div className="cal-grid">
+          <div className="cal-dow">Su</div>
+          <div className="cal-dow">Mo</div>
+          <div className="cal-dow">Tu</div>
+          <div className="cal-dow">We</div>
+          <div className="cal-dow">Th</div>
+          <div className="cal-dow">Fr</div>
+          <div className="cal-dow">Sa</div>
+          
+          {renderGrid()}
         </div>
       </div>
-    </div>
+      
+      <div className="section-title mt-8">Entries for {selectedDateLabel}</div>
+      <div className="card">
+        <div className="empty">No entries on this date.</div>
+      </div>
+    </>
   )
 }
+
