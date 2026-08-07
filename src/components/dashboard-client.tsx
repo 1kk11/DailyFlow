@@ -12,7 +12,6 @@ type EntryType = {
   isCompleted: boolean;
   userId: string;
   createdAt: Date;
-  updatedAt: Date;
 };
 
 export function DashboardClient({ entries }: { entries: EntryType[] }) {
