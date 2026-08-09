@@ -3,6 +3,7 @@
 import * as React from "react"
 import { BookOpen, Rocket, Briefcase, CheckSquare, Trash2, Edit3, Flame, Check } from "lucide-react"
 import { deleteEntry, toggleEntryCompletion } from "@/app/actions"
+import { AdminTimer } from "./admin-timer"
 
 type EntryType = {
   id: string;
@@ -14,7 +15,15 @@ type EntryType = {
   createdAt: Date;
 };
 
-export function DashboardClient({ entries }: { entries: EntryType[] }) {
+export function DashboardClient({ 
+  entries,
+  isAdmin,
+  timerState
+}: { 
+  entries: EntryType[];
+  isAdmin?: boolean;
+  timerState?: { remaining: number; isRunning: boolean; lastStarted: Date | null } | null;
+}) {
   // Group entries by category
   const groupedEntries = React.useMemo(() => {
     const groups: Record<string, EntryType[]> = {}
@@ -142,6 +151,15 @@ export function DashboardClient({ entries }: { entries: EntryType[] }) {
           <div className="bignum">{dayNum}</div>
           <div className="submonth">{monthYear}</div>
         </div>
+        {isAdmin && timerState && (
+          <div className="ml-auto">
+            <AdminTimer 
+              initialRemaining={timerState.remaining} 
+              initialIsRunning={timerState.isRunning} 
+              lastStarted={timerState.lastStarted} 
+            />
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
